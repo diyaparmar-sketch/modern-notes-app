@@ -156,18 +156,63 @@ All APIs are tested using **Bruno API Client**, making it easy to validate endpo
 
 ---
 
-# 📸 Screenshots
+# 🐳 Run with Docker
 
-<img width="959" height="539" alt="image" src="https://github.com/user-attachments/assets/fbf7048a-7ccf-48c4-833e-56b425452b1b" />
+The app can run in Docker with MongoDB using Docker Compose.
 
-* 🖥️ Dashboard
-* 🔐 Authentication
-* 📊 Analytics
-* 📝 Notes CRUD
-* 🧪 Bruno API Testing
+## Prerequisites
 
----
+* Docker Desktop installed and running
 
+## Files added
+
+* `Dockerfile` - builds the Node.js app image
+* `.dockerignore` - keeps `node_modules`, `.git` and `.env` out of the image
+* `docker-compose.yml` - runs the app and MongoDB together
+* `.env.example` - template for the `.env` file with your secrets
+
+## Run the project
+
+1. Create your `.env` file from the example and set a strong `JWT_SECRET`:
+
+```bash
+cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"   # paste the output as JWT_SECRET
+```
+
+2. Start the containers:
+
+```bash
+docker compose up -d --build
+```
+
+The API is available at `http://localhost:5000`.
+
+## Useful commands
+
+```bash
+docker compose ps              # show running services
+docker compose logs app        # show app logs
+docker compose down            # stop and remove containers (data is kept)
+docker compose down -v         # also delete the database volume
+```
+
+## Environment variables
+
+Secrets are read from `.env` (not committed, see `.env.example`). `MONGO_URI` is overridden in `docker-compose.yml` to point at the `mongo` container.
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | App port (5000) |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret key for JWT tokens |
+| `JWT_EXPIRE` | Token expiry (for example `7d`) |
+
+> Never commit `.env` or put secrets directly in `docker-compose.yml`.
+
+## Data persistence
+
+MongoDB data is stored in the `mongo-data` Docker volume, so notes remain after the containers are removed and recreated.
 # 🚀 Future Improvements
 
 * File Uploads
@@ -177,16 +222,5 @@ All APIs are tested using **Bruno API Client**, making it easy to validate endpo
 * Dark/Light Mode
 * Email Verification
 * Password Reset
-* Docker Deployment
 
 ---
-
-# 👨‍💻 Author
-
-**Faizan Khalid**
-
-Computer Science Student | Backend Developer | MERN Stack Learner
-
----
-
-⭐ If you like this project, don't forget to star the repository!
